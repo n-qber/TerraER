@@ -171,7 +171,7 @@ public class ButtonFactory {
 		DEFAULT_COLORS = Collections.unmodifiableMap(m);
 	}
 
-	private static class ToolButtonListener implements ItemListener {
+	public static class ToolButtonListener implements ItemListener {
 		private Tool tool;
 		private DrawingEditor editor;
 

@@ -14,16 +14,23 @@
 
 package org.jhotdraw.samples.draw;
 
+import java.awt.KeyboardFocusManager;
+import java.awt.KeyEventDispatcher;
+import java.awt.event.KeyEvent;
+import java.awt.Component;
+
 import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
 import javax.swing.Action;
 import javax.swing.JToolBar;
+import javax.swing.JToggleButton;
 
 import org.jhotdraw.app.Application;
 import org.jhotdraw.app.DefaultApplicationModel;
 import org.jhotdraw.app.Project;
+import org.jhotdraw.app.action.FastEditingModeAction;
 import org.jhotdraw.draw.AbstractAttributedFigure;
 import org.jhotdraw.draw.AtributoChaveFigure;
 import org.jhotdraw.draw.AtributoChaveParcialFigure;
@@ -176,5 +183,104 @@ public class DrawApplicationModel extends DefaultApplicationModel {
         tb.addSeparator();
         ButtonFactory.addToolTo(tb, editor, new TextTool(new TextFigure()), "createText", labels);
         ButtonFactory.addToolTo(tb, editor, new TextAreaTool(new TextAreaFigure()), "createTextArea", labels);
+
+        // listens to keyboard events
+        KeyboardFocusManager.getCurrentKeyboardFocusManager()
+                .addKeyEventDispatcher(new KeyEventDispatcher() {
+                    private final Component[] components = tb.getComponents();
+
+                    // selects a tool from the toolbar
+                    // given it's index (start at 0 and SPACES in between count)
+                    private void selectTool(int index)
+                    {
+                        Component component = components[index];
+                        if(component instanceof JToggleButton)
+                        {
+                            JToggleButton button = (JToggleButton) component;
+                            button.doClick();
+                        }
+                    }
+
+                    // main function for processing key events
+                    @Override
+                    public boolean dispatchKeyEvent(KeyEvent keyEvent) {
+
+                        // get only releases
+                        // because this method fires like
+                        // 3 times when you press a key
+                        // but you can only release a key once
+
+                        if(keyEvent.getID() != KeyEvent.KEY_RELEASED) return false;
+
+                        // ADD FAST EDITING WITH CTRL + F
+                        if(keyEvent.getKeyCode() == KeyEvent.VK_F && keyEvent.isControlDown())
+                        {
+                            FastEditingModeAction.ACTIVE = !FastEditingModeAction.ACTIVE;
+                        }
+
+                        // ONLY WORKS IN FAST EDITING MODE
+                        if(!FastEditingModeAction.ACTIVE) return false;
+
+                        // all of the tools sorry for not specifying all
+                        // with comments
+                        switch (keyEvent.getKeyChar())
+                        {
+                            // Selection tool
+                            case 's':
+                                selectTool(0);
+                                break;
+                            case 'e':
+                                // shift -> entidade fraca
+                                selectTool(2);
+                                break;
+                            case 'E':
+                                selectTool(3);
+                                break;
+                            case 'r':
+                                selectTool(5);
+                                break;
+                            case 'R':
+                                selectTool(6);
+                                break;
+                            case 'A':
+                                selectTool(7);
+                                break;
+                            case 'P':
+                                selectTool(8);
+                                break;
+                            case 'w':
+                                selectTool(10);
+                                break;
+                            case 'a':
+                                selectTool(11);
+                                break;
+                            case 'c':
+                                selectTool(12);
+                                break;
+                            case 'p':
+                                selectTool(13);
+                                break;
+                            case 'd':
+                                selectTool(14);
+                                break;
+                            case 'm':
+                                selectTool(15);
+                                break;
+                            case '1':
+                                selectTool(17);
+                                break;
+                            case '!':
+                                selectTool(18);
+                                break;
+                            case 'n':
+                                selectTool(19);
+                                break;
+                            case 'N':
+                                selectTool(20);
+                                break;
+                        }
+                        return false;
+                    }
+                });
     }
 }
